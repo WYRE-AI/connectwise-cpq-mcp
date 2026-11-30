@@ -8,7 +8,8 @@ Built on the MCP **2026-07-28** spec via the split v2 SDK
 serving**: one shared `McpServerFactory` behind `createMcpHandler({ legacy: 'stateless' })`
 answers both 2025-era `initialize`-handshake clients (the WYRE gateway today) and modern
 2026-07-28 envelope clients — with an identical, deterministic 25-tool surface for every
-caller. Ships as a GHCR container only (no MCPB bundle).
+caller. Ships as a GHCR container and, for Claude Desktop, as an MCPB bundle attached to
+each GitHub release.
 
 ## Tools (25, flat)
 
@@ -72,6 +73,34 @@ curl -sS http://127.0.0.1:8080/mcp \
 ```
 
 In `AUTH_MODE=gateway` those three `X-CPQ-*` headers are the only credential source for that request. With `AUTH_MODE=env`, a signed request uses `CPQ_ACCESS_KEY`, `CPQ_PUBLIC_KEY`, and `CPQ_PRIVATE_KEY` from the environment when the headers are absent.
+
+## Install in Claude Desktop (MCPB bundle)
+
+Each [GitHub release](https://github.com/WYRE-AI/connectwise-cpq-mcp/releases) has a
+`connectwise-cpq-mcp.mcpb` file attached. It is a self-contained bundle with the built server
+and its production dependencies, so no npm or GitHub Packages login is needed.
+
+1. Download `connectwise-cpq-mcp.mcpb` from the latest release.
+2. Open it with Claude Desktop (double-click it, or drag it onto **Settings → Extensions**).
+3. Enter your **Access Key**, **Public Key**, and **Private Key** when prompted (see
+   [Credentials](#credentials)). All three are stored as sensitive values.
+
+The bundle runs the server over stdio on your machine using Claude Desktop's built-in Node.js
+(the manifest requires Node 20 or later). Destructive tools still require confirmation before
+they run.
+
+To build the bundle yourself:
+
+```bash
+export NODE_AUTH_TOKEN=$(gh auth token)   # GitHub Packages auth for @wyre-ai/*
+npm ci
+npm install -g @anthropic-ai/mcpb
+npm run validate:mcpb                     # checks manifest.json
+npm run pack:mcpb                         # writes connectwise-cpq-mcp.mcpb
+```
+
+`pack:mcpb` copies the version from `package.json` into the bundled manifest. The release
+pipeline stamps the released version first, so `manifest.json` in the repo stays at `0.0.0`.
 
 ## Running
 
