@@ -23,7 +23,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "smoke": "node scripts/smoke-dual-era.mjs"
+    "smoke": "node scripts/smoke-dual-era.mjs",
+    "pack:mcpb": "node scripts/pack-mcpb.js",
+    "validate:mcpb": "mcpb validate manifest.json"
   },
   "repository": {
     "type": "git",
