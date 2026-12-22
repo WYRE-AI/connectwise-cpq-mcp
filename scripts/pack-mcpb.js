@@ -54,6 +54,8 @@ try {
     name: pkg.name,
     version: pkg.version,
     description: pkg.description,
+    // Keep the root module type so Node loads the ESM dist/*.js output as ES modules.
+    ...(pkg.type ? { type: pkg.type } : {}),
     main: pkg.main,
     dependencies: pkg.dependencies,
   };
