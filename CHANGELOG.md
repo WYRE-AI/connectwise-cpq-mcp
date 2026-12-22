@@ -8,6 +8,13 @@ Releases are cut by semantic-release from Conventional Commits.
 
 ## [Unreleased]
 
+### Added
+
+- **Claude Desktop MCPB bundle.** A `manifest.json` and a `pack:mcpb` script (the same
+  packer connectwise-manage-mcp uses) now let the fleet release pipeline build
+  `connectwise-cpq-mcp.mcpb` and attach it to each GitHub release. The three CPQ keys are
+  collected as sensitive user config. See the README's install section. Refs #29.
+
 ### Fixed
 
 - **The HTTP transport no longer exits on a malformed request (WYREAI-741).** The request

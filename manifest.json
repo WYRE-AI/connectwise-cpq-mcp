@@ -1,0 +1,29 @@
+{
+  "manifest_version": "0.3",
+  "name": "connectwise-cpq-mcp",
+  "display_name": "ConnectWise CPQ MCP Server",
+  "version": "0.0.0",
+  "description": "MCP server for ConnectWise CPQ (Sell) - quotes, line items, customers, terms, and templates through AI assistants",
+  "long_description": "Provides AI assistants with structured access to your ConnectWise CPQ (Sell) data. Search and read quotes, quote items, customers, tabs, terms, templates, tax codes, recurring revenues, and users, and create or update quotes from templates through the Model Context Protocol. Destructive deletes ask for confirmation before they run.",
+  "author": { "name": "Wyre Technology", "url": "https://github.com/WYRE-AI" },
+  "repository": { "type": "git", "url": "https://github.com/WYRE-AI/connectwise-cpq-mcp" },
+  "homepage": "https://github.com/WYRE-AI/connectwise-cpq-mcp",
+  "license": "Apache-2.0",
+  "keywords": ["connectwise", "cpq", "sell", "quotes", "msp", "it-management"],
+  "server": {
+    "type": "node",
+    "entry_point": "dist/entry.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/entry.js"],
+      "env": { "CPQ_ACCESS_KEY": "${user_config.cpq_access_key}", "CPQ_PUBLIC_KEY": "${user_config.cpq_public_key}", "CPQ_PRIVATE_KEY": "${user_config.cpq_private_key}", "MCP_TRANSPORT": "stdio" }
+    }
+  },
+  "tools_generated": true,
+  "user_config": {
+    "cpq_access_key": { "type": "string", "title": "Access Key", "description": "Your ConnectWise CPQ access key (from the Sell URL: ...home?accesskey=<this>)", "sensitive": true, "required": true },
+    "cpq_public_key": { "type": "string", "title": "Public Key", "description": "Your ConnectWise CPQ API public key (Settings > Organization Settings > API Keys)", "sensitive": true, "required": true },
+    "cpq_private_key": { "type": "string", "title": "Private Key", "description": "Your ConnectWise CPQ API private key (shown once at key creation)", "sensitive": true, "required": true }
+  },
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=20.0.0" }, "claude_desktop": ">=0.10.0" }
+}
