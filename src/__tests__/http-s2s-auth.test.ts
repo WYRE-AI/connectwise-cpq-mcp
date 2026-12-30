@@ -41,6 +41,7 @@ const HEADER_PRIVATE_KEY = "header-private-key";
 
 const ENV_KEYS = [
   "CONDUIT_S2S_SECRET",
+  "CORS_ALLOWED_ORIGINS",
   "MCP_ALLOW_INSECURE_DEV",
   "MCP_HTTP_PORT",
   "MCP_HTTP_HOST",
@@ -80,6 +81,7 @@ function exitSpy() {
 }
 
 interface HttpResult {
+  headers: import("node:http").IncomingHttpHeaders;
   status: number;
   body: string;
 }
@@ -105,6 +107,7 @@ function sendHttp(options: {
         res.on("data", (chunk: Buffer) => chunks.push(chunk));
         res.on("end", () => {
           resolve({
+            headers: res.headers,
             status: res.statusCode ?? 0,
             body: Buffer.concat(chunks).toString("utf8"),
           });
@@ -174,6 +177,7 @@ beforeEach(() => {
   process.env.MCP_HTTP_HOST = "127.0.0.1";
   process.env.LOG_LEVEL = "error";
   delete process.env.CONDUIT_S2S_SECRET;
+  delete process.env.CORS_ALLOWED_ORIGINS;
   delete process.env.MCP_ALLOW_INSECURE_DEV;
   delete process.env.AUTH_MODE;
   delete process.env.CPQ_ACCESS_KEY;
@@ -315,6 +319,60 @@ describe("HTTP startup", () => {
     process.env.CONDUIT_S2S_SECRET = S2S_SECRET;
     const server = await listen();
     expect(server.address).toBe("127.0.0.1");
+  });
+});
+
+describe("HTTP CORS hardening", () => {
+  const claude = "https://claude.ai";
+  const example = "https://example.com";
+  const allowlist = `${claude}, ${example}`;
+
+  beforeEach(() => {
+    process.env.CONDUIT_S2S_SECRET = S2S_SECRET;
+  });
+
+  it.each([
+    [undefined, claude, undefined],
+    ["   ", claude, undefined],
+    [allowlist, undefined, undefined],
+    [allowlist, claude, claude],
+    [allowlist, example, example],
+    [allowlist, "https://evil.example", undefined],
+    [allowlist, "https://Claude.ai", undefined],
+    ["*", "*", undefined],
+    ["*", claude, undefined],
+  ])("checks allowlist %j with Origin %j on /health", async (list, origin, expected) => {
+    if (list !== undefined) process.env.CORS_ALLOWED_ORIGINS = list;
+    const { port } = await listen();
+    const { status, headers } = await sendHttp({
+      port, method: "GET", path: "/health", headers: origin ? { origin } : {},
+    });
+    expect(status).toBe(200);
+    expect(headers["access-control-allow-origin"]).toBe(expected);
+    expect(headers.vary).toBe(list?.trim() ? "Origin" : undefined);
+  });
+
+  it("keeps preflight at 204 and applies the allowlist to errors", async () => {
+    process.env.CORS_ALLOWED_ORIGINS = allowlist;
+    const { port } = await listen();
+    const preflight = await sendHttp({
+      port, method: "OPTIONS", path: "/mcp",
+      headers: { origin: claude, "access-control-request-method": "POST" },
+    });
+    const denied = await sendHttp({
+      port, method: "POST", path: "/mcp", headers: { origin: claude },
+    });
+    const missing = await sendHttp({
+      port, method: "GET", path: "/missing",
+      headers: { origin: claude, "x-gateway-s2s": mintS2sHeader(S2S_SECRET) },
+    });
+    expect(preflight.status).toBe(204);
+    expect(denied.status).toBe(401);
+    expect(missing.status).toBe(404);
+    for (const { headers } of [preflight, denied, missing]) {
+      expect(headers["access-control-allow-origin"]).toBe(claude);
+      expect(headers.vary).toBe("Origin");
+    }
   });
 });
 

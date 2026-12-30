@@ -12,7 +12,6 @@ import { GATEWAY_HEADERS, resolveGatewayCredentials } from "../mcp-server.js";
 
 function createGateServer(isGatewayMode: boolean): http.Server {
   return http.createServer((req, res) => {
-    res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader(
       "Access-Control-Allow-Headers",
       ["Content-Type", "Accept", "Authorization", "Mcp-Session-Id", ...GATEWAY_HEADERS].join(", ")
