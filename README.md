@@ -52,6 +52,7 @@ Copy [`.env.example`](.env.example) for local configuration. Leave `CONDUIT_S2S_
 | `MCP_ALLOW_INSECURE_DEV` | No | Set to exactly `1` only for local development to start HTTP without `CONDUIT_S2S_SECRET`. The process logs a warning and does not enforce `X-Gateway-S2S`. The listener is forced to `127.0.0.1` even if `MCP_HTTP_HOST` is a wider address such as `0.0.0.0`. A placeholder secret is still refused. |
 | `MCP_HTTP_HOST` | No | Bind address when `MCP_TRANSPORT=http`. Defaults to `127.0.0.1`. Honored when `CONDUIT_S2S_SECRET` is set. The container image sets `0.0.0.0`. |
 | `MCP_HTTP_PORT` | No | HTTP port. Defaults to `8080`. |
+| `CORS_ALLOWED_ORIGINS` | No | The HTTP server echoes a browser’s `Origin` only if it matches an entry in this comma-separated list of exact, case-sensitive origins. By default, it sends no `Access-Control-Allow-Origin` header. |
 
 `/health` and `/healthz` stay unauthenticated and do not read credentials. The stdio transport does not use `CONDUIT_S2S_SECRET`.
 

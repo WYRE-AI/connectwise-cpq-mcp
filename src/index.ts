@@ -156,7 +156,17 @@ export async function startHttpTransport(): Promise<HttpServer> {
 
   const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     // CORS for claude.ai custom connectors — set on every response, before routing.
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    const allowedOrigins = process.env.CORS_ALLOWED_ORIGINS?.trim();
+    if (allowedOrigins) {
+      const vary = res.getHeader("Vary")?.toString().split(",");
+      if (!vary?.some((field) => field.trim().toLowerCase() === "origin")) {
+        res.appendHeader("Vary", "Origin");
+      }
+      const origin = req.headers.origin;
+      if (origin && origin !== "*" && allowedOrigins.split(",").some((entry) => entry.trim() === origin)) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+      }
+    }
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS, DELETE");
     res.setHeader("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);
     res.setHeader("Access-Control-Max-Age", "86400");
